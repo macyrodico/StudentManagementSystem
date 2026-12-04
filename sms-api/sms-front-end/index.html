@@ -1,0 +1,1668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Management System — BSIT 3-1</title>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <style>
+    :root {
+      --maroon: #800000;
+      --maroon-dark: #5c0000;
+      --maroon-mid: #a31919;
+      --maroon-soft: #fdf2f2;
+      --maroon-tint: #f8e6e6;
+      --maroon-border: #e3b8b8;
+      --gold-soft: #fdf8eb;
+      --gold-border: #edd99b;
+      --gold-text: #7c5800;
+      --bg: #f5f4f4;
+      --card: #ffffff;
+      --text: #1c222b;
+      --muted: #5f6775;
+      --line: #dfe3ea;
+      --ok-bg: #e7f6ec;
+      --ok-text: #166534;
+      --warn-bg: #fef6e4;
+      --warn-text: #92400e;
+      --err-bg: #fde8e8;
+      --err-text: #9b1c1c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .hidden { display: none !important; }
+
+    .auth-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: linear-gradient(160deg, #f5f4f4 0%, #f9ecec 100%);
+    }
+
+    .auth-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--maroon);
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(128, 0, 0, 0.08);
+    }
+
+    .auth-title {
+      margin: 0 0 4px;
+      color: var(--maroon);
+      font-size: 20px;
+    }
+
+    .auth-sub {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .tab-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 8px;
+      border: 1px solid var(--line);
+      background: #fafafa;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 12.5px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--maroon);
+      border-color: var(--maroon);
+      color: #fff;
+    }
+
+    .topbar {
+      background: linear-gradient(90deg, var(--maroon-dark) 0%, var(--maroon) 60%, var(--maroon-mid) 100%);
+      color: #fff;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .role-tag {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+    }
+
+    .layout {
+      display: flex;
+      min-height: calc(100vh - 48px);
+    }
+
+    .sidebar {
+      width: 248px;
+      background: var(--card);
+      border-right: 1px solid var(--line);
+      padding: 14px 12px;
+      flex-shrink: 0;
+    }
+
+    .nav-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: 14px 8px 6px;
+    }
+
+    .dash-nav-btn {
+      width: 100%;
+      text-align: left;
+      padding: 12px 13px;
+      border: 1px solid var(--maroon-border);
+      background: var(--maroon-soft);
+      color: var(--maroon);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s ease;
+    }
+
+    .dash-nav-btn:hover {
+      background: var(--maroon-tint);
+    }
+
+    .dash-nav-btn.active {
+      background: var(--maroon);
+      color: #fff;
+      border-color: var(--maroon);
+      box-shadow: 0 3px 10px rgba(128, 0, 0, 0.22);
+    }
+
+    .dash-pill {
+      font-size: 10px;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--maroon);
+      font-weight: 700;
+    }
+
+    .dash-nav-btn.active .dash-pill {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+    }
+
+    .side-btn {
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      margin-bottom: 3px;
+      transition: background 0.15s ease;
+    }
+
+    .side-btn:hover { background: var(--maroon-soft); }
+    .side-btn.active {
+      background: var(--maroon-soft);
+      color: var(--maroon);
+      font-weight: 700;
+      border-left: 3px solid var(--maroon);
+    }
+
+    .content {
+      flex: 1;
+      padding: 22px;
+      max-width: 1220px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .page-view { display: none; }
+    .page-view.active { display: block; }
+
+    .page-title {
+      margin: 0 0 4px;
+      font-size: 20px;
+      color: var(--maroon);
+    }
+
+    .page-desc {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .hero-banner {
+      background: linear-gradient(120deg, var(--maroon) 0%, #590000 100%);
+      color: #fff;
+      border-radius: 10px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 6px 18px rgba(128, 0, 0, 0.16);
+    }
+
+    .hero-banner h2 {
+      margin: 0 0 4px;
+      font-size: 21px;
+    }
+
+    .hero-banner p {
+      margin: 0;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .hero-chip {
+      background: var(--gold-soft);
+      color: var(--gold-text);
+      border: 1px solid var(--gold-border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      color: var(--text);
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--maroon);
+      border-radius: 8px;
+      padding: 14px 15px;
+    }
+
+    .stat-title { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .stat-num { font-size: 21px; font-weight: 700; margin-top: 5px; color: var(--text); }
+    .stat-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+    .mini-progress {
+      height: 6px;
+      background: #eceff4;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .mini-progress > span {
+      display: block;
+      height: 100%;
+      background: var(--maroon);
+      border-radius: 999px;
+    }
+
+    .shortcut-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 12px;
+    }
+
+    .shortcut-card {
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--maroon);
+      border-radius: 8px;
+      padding: 13px 14px;
+      background: #fff;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .shortcut-card:hover {
+      transform: translateY(-2px);
+      background: var(--maroon-soft);
+      box-shadow: 0 5px 14px rgba(128, 0, 0, 0.08);
+    }
+
+    .shortcut-title {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--maroon);
+      margin-bottom: 4px;
+    }
+
+    .shortcut-desc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .field { margin-bottom: 11px; }
+    label { display: block; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
+
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd2dc;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--maroon);
+      box-shadow: 0 0 0 2px rgba(128, 0, 0, 0.12);
+    }
+
+    .err-text {
+      color: var(--err-text);
+      font-size: 11.5px;
+      margin-top: 3px;
+      min-height: 14px;
+    }
+
+    .msg-box {
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+      border: 1px solid transparent;
+    }
+
+    .msg-info { background: var(--maroon-soft); color: var(--maroon); border-color: var(--maroon-border); }
+    .msg-ok { background: var(--ok-bg); color: var(--ok-text); border-color: #b7ebc6; }
+    .msg-warn { background: var(--warn-bg); color: var(--warn-text); border-color: #f8dfa5; }
+    .msg-err { background: var(--err-bg); color: var(--err-text); border-color: #f5c2c2; }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 6px;
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-maroon { background: var(--maroon); color: #fff; }
+    .btn-maroon:hover:not(:disabled) { background: var(--maroon-dark); }
+    .btn-light { background: #eef1f5; color: var(--text); border-color: #d5dce6; }
+    .btn-outline-light { background: transparent; color: #fff; border-color: rgba(255,255,255,0.5); }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+
+    .table-box { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { background: #fafafa; color: var(--muted); font-size: 11.5px; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .b-ok { background: var(--ok-bg); color: var(--ok-text); }
+    .b-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .b-err { background: var(--err-bg); color: var(--err-text); }
+    .b-maroon { background: var(--maroon-soft); color: var(--maroon); }
+
+    .step-bar { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .step-item {
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      border: 1px solid var(--line);
+      background: #fafafa;
+      color: var(--muted);
+    }
+    .step-item.done { background: var(--ok-bg); color: var(--ok-text); border-color: #b7ebc6; }
+    .step-item.now { background: var(--maroon); color: #fff; border-color: var(--maroon); font-weight: 700; }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-card {
+      background: var(--card);
+      border-top: 4px solid var(--maroon);
+      border-radius: 8px;
+      padding: 20px;
+      width: 100%;
+      max-width: 380px;
+    }
+
+    @media (max-width: 800px) {
+      .layout { flex-direction: column; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--line); }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="authPage" class="auth-page">
+    <div class="auth-box">
+      <h1 class="auth-title">Student Management System</h1>
+      <p class="auth-sub">BSIT 3-1 · Academic, Cashier &amp; Registrar Portal</p>
+
+      <div id="authMsg" class="msg-box hidden"></div>
+
+      <div class="tab-row">
+        <button type="button" class="tab-btn active" data-tab="login">Sign In</button>
+        <button type="button" class="tab-btn" data-tab="signup">Sign Up</button>
+        <button type="button" class="tab-btn" data-tab="forgot">Forgot PW</button>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="loginId">Institutional Email or ID</label>
+          <input type="text" id="loginId" placeholder="yourname@school.edu.ph or 2024-00001" />
+          <div class="err-text" id="errLoginId"></div>
+        </div>
+        <div class="field">
+          <label for="loginPw">Password</label>
+          <input type="password" id="loginPw" placeholder="Enter password" />
+          <div class="err-text" id="errLoginPw"></div>
+        </div>
+        <button type="submit" class="btn btn-maroon" style="width:100%;">Sign In</button>
+        <p class="auth-sub" style="margin-top:10px; margin-bottom:0; font-size:11.5px;">
+          Role hints in email: include <code>faculty</code>, <code>admin</code>, <code>registrar</code>, or <code>cashier</code>; otherwise defaults to <code>Student</code> (6+ chars password).
+        </p>
+      </form>
+
+      <form id="signupForm" class="hidden" novalidate>
+        <div class="field">
+          <label for="regName">Full Name</label>
+          <input type="text" id="regName" placeholder="Your Full Name" />
+          <div class="err-text" id="errRegName"></div>
+        </div>
+        <div class="field">
+          <label for="regCode">Student / Employee ID</label>
+          <input type="text" id="regCode" placeholder="2024-00001" />
+          <div class="err-text" id="errRegCode"></div>
+        </div>
+        <div class="field">
+          <label for="regEmail">Institutional Email</label>
+          <input type="email" id="regEmail" placeholder="name@school.edu.ph" />
+          <div class="err-text" id="errRegEmail"></div>
+        </div>
+        <div class="field">
+          <label for="regRole">Role</label>
+          <select id="regRole">
+            <option value="Student">Student</option>
+            <option value="Faculty">Faculty</option>
+            <option value="Registrar">Registrar Staff</option>
+            <option value="Cashier">Cashier / Finance Staff</option>
+            <option value="Admin">Administrator</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="regPw">Password (at least 6 characters)</label>
+          <input type="password" id="regPw" placeholder="Create password" />
+          <div class="err-text" id="errRegPw"></div>
+        </div>
+        <button type="submit" class="btn btn-maroon" style="width:100%;">Register</button>
+      </form>
+
+      <div id="forgotBox" class="hidden">
+        <form id="forgotForm" novalidate>
+          <div class="field">
+            <label for="forgotEmail">Institutional Email</label>
+            <input type="email" id="forgotEmail" placeholder="name@school.edu.ph" />
+            <div class="err-text" id="errForgotEmail"></div>
+          </div>
+          <button type="submit" class="btn btn-maroon" style="width:100%;">Send Reset Link</button>
+        </form>
+        <div id="forgotDone" class="msg-box msg-ok hidden" style="margin-top:12px;">
+          Password reset instructions sent to <strong id="forgotTarget"></strong>.
+          <div style="margin-top:8px;">
+            <button type="button" class="btn btn-light btn-sm" id="goLoginBtn">Back to Sign In</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <strong>Student Management System</strong>
+        <span id="userLabel"></span>
+        <span id="roleLabel" class="role-tag"></span>
+      </div>
+      <div class="topbar-right">
+        <span id="sessionTimer">Active session</span>
+        <button type="button" class="btn btn-outline-light btn-sm" id="openCodeModal">Secret Code</button>
+        <button type="button" class="btn btn-light btn-sm" id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <button type="button" class="dash-nav-btn active" data-page="dashboard">
+          <span>Dashboard Hub</span>
+          <span class="dash-pill">Home</span>
+        </button>
+
+        <div class="nav-label">Navigation</div>
+        <button type="button" class="side-btn" data-page="mod1">Attendance &amp; Schedule</button>
+        <button type="button" class="side-btn" data-page="mod2">Enrollment &amp; Tagging</button>
+        <button type="button" class="side-btn" data-page="mod3">Billing &amp; Payment</button>
+        <button type="button" class="side-btn" data-page="mod4">Grading &amp; GWA</button>
+        <button type="button" class="side-btn" data-page="mod5">Registrar &amp; Clearance</button>
+      </aside>
+
+      <main class="content">
+        <div id="topAlert" class="msg-box hidden"></div>
+
+        <section id="page-dashboard" class="page-view active">
+          <div class="hero-banner">
+            <div>
+              <h2 id="heroGreeting">Welcome back</h2>
+              <p id="heroSubtext">A.Y. 2026–2027 · 1st Semester · Academic, fee, and registrar hub</p>
+            </div>
+            <span class="hero-chip" id="heroStandingChip">Role Workspace</span>
+          </div>
+
+          <div id="statCards" class="grid-4"></div>
+
+          <div class="card">
+            <h3>Where would you like to go?</h3>
+            <div class="shortcut-grid">
+              <div class="shortcut-card jump-btn" data-go="mod1">
+                <div class="shortcut-title">Attendance &amp; Schedule</div>
+                <div class="shortcut-desc">Check class rooms, time slots, daily attendance logs, and absence counts.</div>
+              </div>
+              <div class="shortcut-card jump-btn" data-go="mod2">
+                <div class="shortcut-title">Enrollment &amp; Tagging</div>
+                <div class="shortcut-desc">Tag subjects within the 24-unit limit, drop classes, or file retake requests.</div>
+              </div>
+              <div class="shortcut-card jump-btn" data-go="mod3">
+                <div class="shortcut-title">Billing &amp; Payment</div>
+                <div class="shortcut-desc">Review unit tuition, FHE/scholarship tags, test payments, and digital ORs.</div>
+              </div>
+              <div class="shortcut-card jump-btn" data-go="mod4">
+                <div class="shortcut-title">Grading &amp; GWA</div>
+                <div class="shortcut-desc">Encode or view midterm/final grades on the 1.00–5.00 scale and GWA.</div>
+              </div>
+              <div class="shortcut-card jump-btn" data-go="mod5">
+                <div class="shortcut-title">Registrar &amp; Clearance</div>
+                <div class="shortcut-desc">Request TOR, COR, or Good Moral, check clearance, and track status.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-mod1" class="page-view">
+          <h2 class="page-title">Attendance &amp; Class Scheduling</h2>
+          <p class="page-desc">Create class schedules without conflicts, log daily attendance, and check absence counts.</p>
+
+          <div class="card" data-roles="Admin,Registrar">
+            <h3>Create Class Schedule</h3>
+            <form id="schedForm" novalidate>
+              <div class="grid-3">
+                <div class="field">
+                  <label for="sSubj">Subject</label>
+                  <select id="sSubj"></select>
+                </div>
+                <div class="field">
+                  <label for="sSec">Section</label>
+                  <input type="text" id="sSec" placeholder="BSIT 3-1" />
+                </div>
+                <div class="field">
+                  <label for="sFac">Faculty</label>
+                  <input type="text" id="sFac" value="Prof. Santos" />
+                </div>
+                <div class="field">
+                  <label for="sDay">Day</label>
+                  <select id="sDay">
+                    <option>Mon</option><option>Tue</option><option>Wed</option><option>Thu</option><option>Fri</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="sTime">Time Slot</label>
+                  <select id="sTime">
+                    <option>08:00-10:00</option>
+                    <option>10:00-12:00</option>
+                    <option>13:00-15:00</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="sRoom">Room</label>
+                  <input type="text" id="sRoom" placeholder="Room 301" />
+                </div>
+              </div>
+              <div class="err-text" id="errSched"></div>
+              <button type="submit" class="btn btn-maroon">Save Schedule</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Class Schedules</h3>
+            <div class="table-box">
+              <table>
+                <thead>
+                  <tr><th>Code</th><th>Subject</th><th>Section</th><th>Faculty</th><th>Day &amp; Time</th><th>Room</th></tr>
+                </thead>
+                <tbody id="schedRows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" data-roles="Faculty,Admin">
+            <h3>Daily Attendance Logging</h3>
+            <div class="grid-3" style="margin-bottom:10px;">
+              <div class="field">
+                <label for="attClassSel">Class Section</label>
+                <select id="attClassSel"></select>
+              </div>
+              <div class="field">
+                <label for="attDateInput">Date</label>
+                <input type="date" id="attDateInput" />
+              </div>
+            </div>
+            <div class="table-box">
+              <table>
+                <thead><tr><th>ID</th><th>Student Name</th><th>Status</th></tr></thead>
+                <tbody id="rosterRows"></tbody>
+              </table>
+            </div>
+            <button type="button" class="btn btn-maroon" id="submitAttBtn" style="margin-top:10px;">Submit Attendance</button>
+          </div>
+
+          <div class="card">
+            <h3>Student Attendance Record</h3>
+            <div class="table-box">
+              <table>
+                <thead><tr><th>Subject</th><th>Date</th><th>Status</th><th>Absences</th></tr></thead>
+                <tbody id="attLogRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-mod2" class="page-view">
+          <h2 class="page-title">Online Enrollment &amp; Subject Tagging</h2>
+          <p class="page-desc">Rule-based subject tagging, add/drop, and irregular/retake tagging requests.</p>
+
+          <div class="msg-box msg-info">
+            Load limit: <strong>24 units max</strong>. Full sections (0 slots) and overlapping time slots cannot be tagged.
+          </div>
+
+          <div class="card">
+            <h3>Available Sections</h3>
+            <div class="table-box">
+              <table>
+                <thead><tr><th>Code</th><th>Subject</th><th>Units</th><th>Schedule / Room</th><th>Slots</th><th>Action</th></tr></thead>
+                <tbody id="availRows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Tagged Subjects (<span id="unitTotal">0</span> / 24 units)</h3>
+            <div class="table-box">
+              <table>
+                <thead><tr><th>Code</th><th>Subject</th><th>Units</th><th>Action</th></tr></thead>
+                <tbody id="taggedRows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Irregular / Transferee / Retake Tagging Request</h3>
+            <form id="irregForm" novalidate>
+              <div class="grid-3">
+                <div class="field">
+                  <label for="irregType">Standing</label>
+                  <select id="irregType">
+                    <option value="Irregular">Irregular</option>
+                    <option value="Transferee">Transferee</option>
+                    <option value="Retake (4.00/5.00)">Retake (4.00 / 5.00)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="irregSubj">Subject</label>
+                  <select id="irregSubj"></select>
+                </div>
+                <div class="field">
+                  <label for="irregNote">Remark / Previous Grade</label>
+                  <input type="text" id="irregNote" placeholder="e.g. Retake 5.00" />
+                </div>
+              </div>
+              <div class="err-text" id="errIrreg"></div>
+              <button type="submit" class="btn btn-maroon">Send Tagging Request</button>
+            </form>
+
+            <div class="table-box" style="margin-top:12px;">
+              <table>
+                <thead><tr><th>Standing</th><th>Subject</th><th>Remark</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="irregRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-mod3" class="page-view">
+          <h2 class="page-title">Tuition Assessment, Billing &amp; Payment Integration</h2>
+          <p class="page-desc">Fee breakdown from enrolled units, scholarship/FHE tagging, sandbox payment, and digital OR.</p>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Assessment Summary</h3>
+              <table>
+                <tbody>
+                  <tr><td>Enrolled Units</td><td id="fUnits">0</td></tr>
+                  <tr><td>Tuition (₱450/unit)</td><td id="fTuition">₱0.00</td></tr>
+                  <tr><td>Misc &amp; Lab Fees</td><td id="fMisc">₱1,500.00</td></tr>
+                  <tr><td>Scholarship / FHE (RA 10931)</td><td id="fDisc">-₱0.00</td></tr>
+                  <tr><td><strong>Net Payable</strong></td><td><strong id="fNet">₱0.00</strong></td></tr>
+                </tbody>
+              </table>
+              <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-maroon" id="payTestBtn">Pay Online (Test Mode)</button>
+                <button type="button" class="btn btn-light" id="showOrBtn" disabled>View Digital OR</button>
+              </div>
+              <div class="err-text" id="errPay"></div>
+            </div>
+
+            <div class="card" data-roles="Cashier,Admin">
+              <h3>Scholarship / FHE Tagging</h3>
+              <p class="page-desc">Protected by Secret Code Gate.</p>
+              <div class="field">
+                <label for="fheSelect">Discount Tag</label>
+                <select id="fheSelect">
+                  <option value="NONE">None</option>
+                  <option value="FHE_RA10931">Free Higher Education — RA 10931 (100% Tuition)</option>
+                  <option value="SCHOLAR_50">Scholarship Grant (50% Tuition)</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-maroon" id="saveTagBtn">Update Tag</button>
+            </div>
+          </div>
+
+          <div id="orBox" class="card hidden" style="border-left:4px solid var(--maroon);">
+            <h3>Digital Official Receipt (Test Mode)</h3>
+            <p style="margin:3px 0;"><strong>OR No.:</strong> <span id="orNo"></span></p>
+            <p style="margin:3px 0;"><strong>Timestamp:</strong> <span id="orTime"></span></p>
+            <p style="margin:3px 0;"><strong>Paid Amount:</strong> <span id="orAmt"></span></p>
+            <p style="margin:3px 0;"><strong>Mode:</strong> Sandbox / Test Mode</p>
+            <button type="button" class="btn btn-light btn-sm" style="margin-top:6px;" onclick="window.print()">Print OR</button>
+          </div>
+        </section>
+
+        <section id="page-mod4" class="page-view">
+          <h2 class="page-title">Grading &amp; Academic Performance Evaluation</h2>
+          <p class="page-desc">1.00–5.00 grading scale: 1.00–1.50 President's Lister · 1.51–1.75 Dean's Lister · 1.76–3.00 Passed · 4.00 Cond. · 5.00 Failed.</p>
+
+          <div class="card" data-roles="Faculty,Admin">
+            <h3>Grade Encoding (1.00 to 5.00 Only)</h3>
+            <div class="table-box">
+              <table>
+                <thead><tr><th>Student</th><th>Subject (Units)</th><th>Midterm</th><th>Final</th><th>Check</th></tr></thead>
+                <tbody id="gradeInputRows"></tbody>
+              </table>
+            </div>
+            <button type="button" class="btn btn-maroon" id="saveGradesBtn" style="margin-top:10px;">Save &amp; Compute GWA</button>
+          </div>
+
+          <div class="card">
+            <h3>Grade Report &amp; GWA</h3>
+            <div class="grid-3" style="margin-bottom:12px;">
+              <div class="stat-box"><div class="stat-title">GWA</div><div class="stat-num" id="gwaVal">—</div></div>
+              <div class="stat-box"><div class="stat-title">Standing</div><div class="stat-num" id="standingVal">—</div></div>
+              <div class="stat-box"><div class="stat-title">Total Units</div><div class="stat-num" id="gradeUnitsVal">0</div></div>
+            </div>
+            <div class="table-box">
+              <table>
+                <thead><tr><th>Code</th><th>Subject</th><th>Units</th><th>Midterm</th><th>Final</th><th>Grade</th><th>Status</th></tr></thead>
+                <tbody id="gradeReportRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-mod5" class="page-view">
+          <h2 class="page-title">Registrar Document Request &amp; Clearance</h2>
+          <p class="page-desc">Request TOR, COR, or Good Moral online, check clearance, and track status.</p>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>New Document Request (1–5 Copies)</h3>
+              <form id="docForm" novalidate>
+                <div class="field">
+                  <label for="docKind">Document</label>
+                  <select id="docKind">
+                    <option value="TOR">Transcript of Records (TOR)</option>
+                    <option value="COR">Certificate of Registration (COR)</option>
+                    <option value="Good Moral">Certificate of Good Moral</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="docQty">Copies (1 to 5)</label>
+                  <input type="number" id="docQty" min="1" max="5" value="1" />
+                  <div class="err-text" id="errDocQty"></div>
+                </div>
+                <div class="field">
+                  <label for="docPurpose">Purpose</label>
+                  <input type="text" id="docPurpose" placeholder="Scholarship / employment / transfer" />
+                  <div class="err-text" id="errDocPurpose"></div>
+                </div>
+                <button type="submit" class="btn btn-maroon">Submit Request</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3>Clearance Checklist</h3>
+              <p>Finance / Balance: <span id="cFin" class="badge b-warn">Pending</span></p>
+              <p>Academic / Grades: <span id="cAcad" class="badge b-ok">Cleared</span></p>
+              <p>Overall Status: <span id="cAll" class="badge b-err">Hold</span></p>
+              <button type="button" class="btn btn-light btn-sm" id="clearBtn" data-roles="Registrar,Admin">Verify Clearance</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Request Status Tracker</h3>
+            <div id="docList"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="codeModal" class="modal-bg hidden">
+    <div class="modal-card">
+      <h3 style="margin-top:0; color:var(--maroon);">Secret Code Gate</h3>
+      <p style="font-size:12.5px; color:var(--muted);">
+        Enter secret code to unlock restricted actions (sample code: <code>BSIT31-OK</code>).
+      </p>
+      <div class="field">
+        <label for="codeInput">Secret Code</label>
+        <input type="password" id="codeInput" placeholder="Enter BSIT31-OK" />
+        <div class="err-text" id="errCode"></div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-light" id="cancelCodeBtn">Cancel</button>
+        <button type="button" class="btn btn-maroon" id="confirmCodeBtn">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    $(function () {
+      const IDLE_MS = 30 * 60 * 1000;
+      const SECRET_KEY = "BSIT31-OK";
+      const UNIT_RATE = 450;
+      const MISC_RATE = 1500;
+      const UNIT_CAP = 24;
+
+      const db = {
+        user: null,
+        unlocked: false,
+        lastActive: Date.now(),
+        classes: [
+          { id: 1, code: "SIA101", name: "System Integration & Architecture", units: 3, sec: "BSIT 3-1", fac: "Prof. Santos", day: "Mon", time: "08:00-10:00", room: "Lab 1", slots: 15 },
+          { id: 2, code: "NET102", name: "Computer Networks", units: 3, sec: "BSIT 3-1", fac: "Prof. Reyes", day: "Tue", time: "10:00-12:00", room: "Room 202", slots: 10 },
+          { id: 3, code: "CAP101", name: "Capstone Project 1", units: 3, sec: "BSIT 3-1", fac: "Prof. Cruz", day: "Wed", time: "13:00-15:00", room: "Room 205", slots: 0 },
+          { id: 4, code: "MATH12", name: "Discrete Math (Retake)", units: 3, sec: "IRR-1", fac: "Prof. Lim", day: "Thu", time: "08:00-10:00", room: "Room 104", slots: 6 }
+        ],
+        taggedIds: [1, 2],
+        irregList: [
+          { id: 1, standing: "Irregular", subj: "MATH12 - Discrete Math (Retake)", remark: "Grade 5.00 last sem", status: "Pending" }
+        ],
+        students: [
+          { id: "2024-00101", name: "Student A", status: "Present" },
+          { id: "2024-00102", name: "Student B", status: "Present" },
+          { id: "2024-00103", name: "Student C", status: "Late" }
+        ],
+        attRecords: [
+          { subj: "SIA101 - System Integration & Architecture", date: "2026-11-23", status: "Present", abs: 0 },
+          { subj: "NET102 - Computer Networks", date: "2026-11-24", status: "Absent", abs: 1 }
+        ],
+        payment: { tag: "NONE", paid: false, orNum: null, orDate: null, orAmt: 0 },
+        grades: [
+          { code: "SIA101", name: "System Integration & Architecture", units: 3, mid: 1.25, fin: 1.25 },
+          { code: "NET102", name: "Computer Networks", units: 3, mid: 1.50, fin: 1.50 }
+        ],
+        cleared: { fin: false, acad: true },
+        docs: [
+          { code: "DOC-2026-01", kind: "COR", qty: 1, purpose: "Enrollment copy", stage: "Processing" }
+        ]
+      };
+
+      let pendingAction = null;
+
+      function peso(n) {
+        return "₱" + Number(n).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function nameFromIdentifier(raw) {
+        const prefix = raw.includes("@") ? raw.split("@")[0] : raw;
+        const cleaned = prefix.replace(/[._-]+/g, " ").replace(/\b\w/g, ch => ch.toUpperCase()).trim();
+        return cleaned || "User";
+      }
+
+      function showTopAlert(kind, text) {
+        const $box = $("#topAlert");
+        $box.removeClass("hidden msg-info msg-ok msg-warn msg-err")
+          .addClass("msg-" + kind)
+          .text(text);
+      }
+
+      $(document).on("mousemove keydown click", function () {
+        db.lastActive = Date.now();
+      });
+
+      setInterval(function () {
+        if (!db.user) return;
+        const leftMs = IDLE_MS - (Date.now() - db.lastActive);
+        const mins = Math.max(0, Math.ceil(leftMs / 60000));
+        $("#sessionTimer").text("Idle timeout: " + mins + "m");
+        if (leftMs <= 0) {
+          signOut("Session expired due to inactivity. Please log in again.");
+        }
+      }, 15000);
+
+      function signIn(userObj) {
+        db.user = { ...userObj };
+        db.lastActive = Date.now();
+        sessionStorage.setItem("sms_user", JSON.stringify(db.user));
+
+        $("#authPage").addClass("hidden");
+        $("#appShell").removeClass("hidden");
+        $("#userLabel").text(db.user.name + " (" + db.user.email + ")");
+        $("#roleLabel").text(db.user.role);
+        $("#heroGreeting").text("Welcome back, " + db.user.name);
+
+        $("[data-roles]").each(function () {
+          const allowed = $(this).attr("data-roles").split(",").map(x => x.trim());
+          $(this).toggleClass("hidden", !allowed.includes(db.user.role));
+        });
+
+        refreshUI();
+        goPage("dashboard");
+      }
+
+      function signOut(msg) {
+        db.user = null;
+        db.unlocked = false;
+        sessionStorage.removeItem("sms_user");
+        $("#appShell").addClass("hidden");
+        $("#authPage").removeClass("hidden");
+        if (msg) {
+          $("#authMsg").removeClass("hidden msg-ok msg-err").addClass("msg-warn").text(msg);
+        }
+      }
+
+      $("#logoutBtn").on("click", function () {
+        signOut("Logged out.");
+      });
+
+      function runWithSecret(fn) {
+        if (db.unlocked) { fn(); return; }
+        pendingAction = fn;
+        $("#codeInput").val("");
+        $("#errCode").text("");
+        $("#codeModal").removeClass("hidden");
+      }
+
+      $("#openCodeModal").on("click", function () {
+        runWithSecret(function () {
+          showTopAlert("ok", "Secret code is already verified.");
+        });
+      });
+
+      $("#cancelCodeBtn").on("click", function () {
+        pendingAction = null;
+        $("#codeModal").addClass("hidden");
+      });
+
+      $("#confirmCodeBtn").on("click", function () {
+        if ($("#codeInput").val().trim() !== SECRET_KEY) {
+          $("#errCode").text("Wrong secret code. Try BSIT31-OK.");
+          return;
+        }
+        db.unlocked = true;
+        $("#codeModal").addClass("hidden");
+        const fn = pendingAction;
+        pendingAction = null;
+        if (fn) fn();
+      });
+
+      $(".tab-btn").on("click", function () {
+        const t = $(this).data("tab");
+        $(".tab-btn").removeClass("active");
+        $(this).addClass("active");
+        $("#authMsg").addClass("hidden");
+        $("#loginForm, #signupForm, #forgotBox").addClass("hidden");
+        if (t === "login") $("#loginForm").removeClass("hidden");
+        if (t === "signup") $("#signupForm").removeClass("hidden");
+        if (t === "forgot") {
+          $("#forgotBox").removeClass("hidden");
+          $("#forgotDone").addClass("hidden");
+        }
+      });
+
+      $("#loginForm").on("submit", function (e) {
+        e.preventDefault();
+        $("#errLoginId, #errLoginPw").text("");
+        const idVal = $("#loginId").val().trim();
+        const pwVal = $("#loginPw").val();
+        let ok = true;
+
+        if (!idVal) { $("#errLoginId").text("Email or ID is required."); ok = false; }
+        if (!pwVal || pwVal.length < 6) { $("#errLoginPw").text("At least 6 characters required."); ok = false; }
+        if (!ok) return;
+
+        let role = "Student";
+        const low = idVal.toLowerCase();
+        if (low.includes("faculty")) role = "Faculty";
+        else if (low.includes("admin")) role = "Admin";
+        else if (low.includes("registrar")) role = "Registrar";
+        else if (low.includes("cashier")) role = "Cashier";
+
+        signIn({ name: nameFromIdentifier(idVal), email: idVal, role });
+      });
+
+      $("#signupForm").on("submit", function (e) {
+        e.preventDefault();
+        $(".err-text").text("");
+        const name = $("#regName").val().trim();
+        const code = $("#regCode").val().trim();
+        const email = $("#regEmail").val().trim();
+        const role = $("#regRole").val();
+        const pw = $("#regPw").val();
+        let ok = true;
+
+        if (!name) { $("#errRegName").text("Full name is required."); ok = false; }
+        if (!code) { $("#errRegCode").text("ID is required."); ok = false; }
+        if (!email || !email.includes("@")) { $("#errRegEmail").text("Valid email required."); ok = false; }
+        if (!pw || pw.length < 6) { $("#errRegPw").text("Minimum 6 characters."); ok = false; }
+        if (!ok) return;
+
+        signIn({ name, email, role });
+        showTopAlert("ok", "Account created for " + name + ".");
+      });
+
+      $("#forgotForm").on("submit", function (e) {
+        e.preventDefault();
+        $("#errForgotEmail").text("");
+        const em = $("#forgotEmail").val().trim();
+        if (!em || !em.includes("@")) {
+          $("#errForgotEmail").text("Enter a valid institutional email.");
+          return;
+        }
+        $("#forgotTarget").text(em);
+        $("#forgotDone").removeClass("hidden");
+      });
+
+      $("#goLoginBtn").on("click", function () {
+        $('.tab-btn[data-tab="login"]').trigger("click");
+      });
+
+      function goPage(pageName) {
+        $(".dash-nav-btn, .side-btn").removeClass("active");
+        $('[data-page="' + pageName + '"]').addClass("active");
+        $(".page-view").removeClass("active");
+        $("#page-" + pageName).addClass("active");
+      }
+
+      $(".dash-nav-btn, .side-btn, .jump-btn").on("click", function () {
+        const p = $(this).data("page") || $(this).data("go");
+        if (p) goPage(p);
+      });
+
+      $("#schedForm").on("submit", function (e) {
+        e.preventDefault();
+        $("#errSched").text("");
+        const baseId = Number($("#sSubj").val());
+        const base = db.classes.find(c => c.id === baseId) || db.classes[0];
+        const sec = $("#sSec").val().trim();
+        const fac = $("#sFac").val().trim();
+        const day = $("#sDay").val();
+        const time = $("#sTime").val();
+        const room = $("#sRoom").val().trim();
+
+        if (!sec || !fac || !room) {
+          $("#errSched").text("Please fill out section, faculty, and room.");
+          return;
+        }
+
+        const clash = db.classes.find(c =>
+          c.day === day && c.time === time && (c.room.toLowerCase() === room.toLowerCase() || c.fac.toLowerCase() === fac.toLowerCase())
+        );
+        if (clash) {
+          $("#errSched").text("Schedule conflict on " + day + " " + time + " (" + clash.code + ", " + clash.room + ").");
+          return;
+        }
+
+        db.classes.push({
+          id: Date.now(), code: base.code, name: base.name, units: base.units,
+          sec, fac, day, time, room, slots: 25
+        });
+        $("#sSec, #sRoom").val("");
+        renderClasses();
+        renderEnrollment();
+        showTopAlert("ok", "Schedule added for " + sec + ".");
+      });
+
+      $("#submitAttBtn").on("click", function () {
+        const subj = $("#attClassSel").val();
+        const dt = $("#attDateInput").val() || "2026-11-29";
+        $("#rosterRows tr").each(function (idx) {
+          const st = $(this).find("select.r-status").val();
+          if (idx === 0) {
+            const absCount = db.attRecords.filter(x => x.status === "Absent").length + (st === "Absent" ? 1 : 0);
+            db.attRecords.unshift({ subj, date: dt, status: st, abs: absCount });
+          }
+        });
+        renderAttendance();
+        showTopAlert("ok", "Attendance saved for " + dt + ".");
+      });
+
+      function renderClasses() {
+        const $rows = $("#schedRows").empty();
+        const $sels = $("#sSubj, #irregSubj").empty();
+        const $att = $("#attClassSel").empty();
+
+        db.classes.forEach(c => {
+          $rows.append(
+            "<tr><td><strong>" + c.code + "</strong></td><td>" + c.name + "</td><td>" + c.sec +
+            "</td><td>" + c.fac + "</td><td>" + c.day + " " + c.time + "</td><td>" + c.room + "</td></tr>"
+          );
+          $sels.append('<option value="' + c.id + '">' + c.code + " - " + c.name + "</option>");
+          $att.append('<option value="' + c.code + " - " + c.name + '">' + c.code + " (" + c.sec + ")</option>");
+        });
+      }
+
+      function renderAttendance() {
+        const $ros = $("#rosterRows").empty();
+        db.students.forEach(s => {
+          $ros.append(
+            "<tr><td>" + s.id + "</td><td>" + s.name + "</td><td>" +
+            '<select class="r-status"><option ' + (s.status === "Present" ? "selected" : "") + '>Present</option>' +
+            '<option ' + (s.status === "Absent" ? "selected" : "") + '>Absent</option>' +
+            '<option ' + (s.status === "Late" ? "selected" : "") + '>Late</option>' +
+            '<option ' + (s.status === "Excused" ? "selected" : "") + '>Excused</option></select></td></tr>'
+          );
+        });
+
+        const $logs = $("#attLogRows").empty();
+        db.attRecords.forEach(r => {
+          const b = r.status === "Absent" ? "b-err" : (r.status === "Late" ? "b-warn" : "b-ok");
+          $logs.append(
+            "<tr><td>" + r.subj + "</td><td>" + r.date + '</td><td><span class="badge ' + b + '">' + r.status +
+            "</span></td><td>" + r.abs + "</td></tr>"
+          );
+        });
+      }
+
+      function getUnits() {
+        return db.classes.filter(c => db.taggedIds.includes(c.id)).reduce((a, b) => a + b.units, 0);
+      }
+
+      function renderEnrollment() {
+        const used = getUnits();
+        $("#unitTotal").text(used);
+
+        const $av = $("#availRows").empty();
+        db.classes.forEach(c => {
+          const isTag = db.taggedIds.includes(c.id);
+          const conflict = !isTag && db.classes.some(o => db.taggedIds.includes(o.id) && o.day === c.day && o.time === c.time);
+          const over = used + c.units > UNIT_CAP;
+          let act = '<span class="badge b-ok">Tagged</span>';
+
+          if (!isTag) {
+            if (c.slots <= 0) act = '<button class="btn btn-light btn-sm" disabled>No Slots</button>';
+            else if (conflict) act = '<button class="btn btn-light btn-sm" disabled>Conflict</button>';
+            else if (over) act = '<button class="btn btn-light btn-sm" disabled>Unit Cap</button>';
+            else act = '<button class="btn btn-maroon btn-sm do-tag" data-id="' + c.id + '">Tag</button>';
+          }
+
+          $av.append(
+            "<tr><td><strong>" + c.code + "</strong></td><td>" + c.name + "</td><td>" + c.units +
+            "</td><td>" + c.day + " " + c.time + " (" + c.room + ")</td><td>" + c.slots + "</td><td>" + act + "</td></tr>"
+          );
+        });
+
+        const $tg = $("#taggedRows").empty();
+        db.classes.filter(c => db.taggedIds.includes(c.id)).forEach(c => {
+          $tg.append(
+            "<tr><td><strong>" + c.code + "</strong></td><td>" + c.name + "</td><td>" + c.units +
+            '</td><td><button class="btn btn-light btn-sm do-drop" data-id="' + c.id + '">Drop</button></td></tr>'
+          );
+        });
+
+        const $ir = $("#irregRows").empty();
+        const canMod = db.user && (db.user.role === "Registrar" || db.user.role === "Admin");
+        db.irregList.forEach(item => {
+          const b = item.status === "Approved" ? "b-ok" : "b-warn";
+          const btn = canMod && item.status === "Pending"
+            ? '<button class="btn btn-maroon btn-sm do-approve" data-id="' + item.id + '">Approve</button>'
+            : "—";
+          $ir.append(
+            "<tr><td>" + item.standing + "</td><td>" + item.subj + "</td><td>" + item.remark +
+            '</td><td><span class="badge ' + b + '">' + item.status + "</span></td><td>" + btn + "</td></tr>"
+          );
+        });
+
+        renderBilling();
+        renderStats();
+      }
+
+      $(document).on("click", ".do-tag", function () {
+        const id = Number($(this).data("id"));
+        const c = db.classes.find(x => x.id === id);
+        if (!c || c.slots <= 0 || getUnits() + c.units > UNIT_CAP) return;
+        db.taggedIds.push(id);
+        c.slots -= 1;
+        db.payment.paid = false;
+        renderEnrollment();
+        showTopAlert("ok", "Tagged " + c.code + ".");
+      });
+
+      $(document).on("click", ".do-drop", function () {
+        const id = Number($(this).data("id"));
+        const c = db.classes.find(x => x.id === id);
+        db.taggedIds = db.taggedIds.filter(x => x !== id);
+        if (c) c.slots += 1;
+        renderEnrollment();
+        showTopAlert("info", "Subject dropped.");
+      });
+
+      $("#irregForm").on("submit", function (e) {
+        e.preventDefault();
+        $("#errIrreg").text("");
+        const standing = $("#irregType").val();
+        const sid = Number($("#irregSubj").val());
+        const c = db.classes.find(x => x.id === sid);
+        const remark = $("#irregNote").val().trim();
+        if (!remark) { $("#errIrreg").text("Enter a remark or grade."); return; }
+
+        db.irregList.push({ id: Date.now(), standing, subj: c.code + " - " + c.name, remark, status: "Pending" });
+        $("#irregNote").val("");
+        renderEnrollment();
+        showTopAlert("ok", "Tagging request submitted.");
+      });
+
+      $(document).on("click", ".do-approve", function () {
+        const id = Number($(this).data("id"));
+        runWithSecret(function () {
+          const found = db.irregList.find(x => x.id === id);
+          if (found) found.status = "Approved";
+          renderEnrollment();
+          showTopAlert("ok", "Request approved.");
+        });
+      });
+
+      function calcBill() {
+        const units = getUnits();
+        const tuition = units * UNIT_RATE;
+        const misc = units > 0 ? MISC_RATE : 0;
+        let disc = 0;
+        if (db.payment.tag === "FHE_RA10931") disc = tuition;
+        else if (db.payment.tag === "SCHOLAR_50") disc = tuition * 0.5;
+        const net = db.payment.paid ? 0 : Math.max(0, tuition + misc - disc);
+        return { units, tuition, misc, disc, net };
+      }
+
+      function renderBilling() {
+        const b = calcBill();
+        $("#fUnits").text(b.units);
+        $("#fTuition").text(peso(b.tuition));
+        $("#fMisc").text(peso(b.misc));
+        $("#fDisc").text("-" + peso(b.disc));
+        $("#fNet").text(peso(b.net));
+        $("#fheSelect").val(db.payment.tag);
+
+        $("#payTestBtn").prop("disabled", b.net <= 0 || db.payment.paid);
+        $("#showOrBtn").prop("disabled", !db.payment.orNum);
+
+        db.cleared.fin = b.net === 0 || db.payment.paid;
+        renderClearance();
+        renderStats();
+      }
+
+      $("#saveTagBtn").on("click", function () {
+        const chosen = $("#fheSelect").val();
+        runWithSecret(function () {
+          db.payment.tag = chosen;
+          renderBilling();
+          showTopAlert("ok", "Discount tag updated.");
+        });
+      });
+
+      $("#payTestBtn").on("click", function () {
+        const b = calcBill();
+        if (b.net <= 0) { $("#errPay").text("No amount due."); return; }
+        $("#errPay").text("");
+
+        db.payment.paid = true;
+        db.payment.orNum = "OR-" + Math.floor(100000 + Math.random() * 900000);
+        db.payment.orDate = new Date().toLocaleString();
+        db.payment.orAmt = b.net;
+
+        renderBilling();
+        openOr();
+        showTopAlert("ok", "Test payment successful. OR " + db.payment.orNum + " generated.");
+      });
+
+      function openOr() {
+        if (!db.payment.orNum) return;
+        $("#orNo").text(db.payment.orNum);
+        $("#orTime").text(db.payment.orDate);
+        $("#orAmt").text(peso(db.payment.orAmt));
+        $("#orBox").removeClass("hidden");
+      }
+
+      $("#showOrBtn").on("click", openOr);
+
+      function validGrade(v) {
+        const x = Number(v);
+        return !Number.isNaN(x) && x >= 1.0 && x <= 5.0;
+      }
+
+      function subjGrade(mid, fin) {
+        const avg = (Number(mid) + Number(fin)) / 2;
+        return Number((Math.round(avg * 4) / 4).toFixed(2));
+      }
+
+      function computeStudentStanding() {
+        let sumW = 0, sumU = 0, failFlag = false;
+        db.grades.forEach(g => {
+          const sg = subjGrade(g.mid, g.fin);
+          if (sg >= 4.0) failFlag = true;
+          sumW += sg * g.units;
+          sumU += g.units;
+        });
+        const gwa = sumU > 0 ? (sumW / sumU) : null;
+        let standing = "Regular";
+        if (gwa !== null) {
+          if (failFlag || gwa > 3.0) standing = "For Review / Failed";
+          else if (gwa <= 1.50) standing = "President's Lister";
+          else if (gwa <= 1.75) standing = "Dean's Lister";
+        }
+        return { gwa, standing, sumU };
+      }
+
+      function renderGrades() {
+        const $in = $("#gradeInputRows").empty();
+        db.grades.forEach((g, i) => {
+          $in.append(
+            "<tr data-i='" + i + "'><td>Student Roster</td><td>" + g.code + " - " + g.name + " (" + g.units + "u)</td>" +
+            '<td><input type="number" step="0.25" min="1.00" max="5.00" class="g-mid" value="' + g.mid.toFixed(2) + '" /></td>' +
+            '<td><input type="number" step="0.25" min="1.00" max="5.00" class="g-fin" value="' + g.fin.toFixed(2) + '" /></td>' +
+            '<td class="g-chk"><span class="badge b-ok">OK</span></td></tr>'
+          );
+        });
+
+        const $rep = $("#gradeReportRows").empty();
+        db.grades.forEach(g => {
+          const sg = subjGrade(g.mid, g.fin);
+          const st = sg <= 3.0 ? "Passed" : (sg === 4.0 ? "Conditional" : "Failed");
+          const b = sg <= 3.0 ? "b-ok" : (sg === 4.0 ? "b-warn" : "b-err");
+          $rep.append(
+            "<tr><td><strong>" + g.code + "</strong></td><td>" + g.name + "</td><td>" + g.units +
+            "</td><td>" + g.mid.toFixed(2) + "</td><td>" + g.fin.toFixed(2) +
+            "</td><td><strong>" + sg.toFixed(2) + '</strong></td><td><span class="badge ' + b + '">' + st + "</span></td></tr>"
+          );
+        });
+
+        const info = computeStudentStanding();
+        $("#gwaVal").text(info.gwa !== null ? info.gwa.toFixed(2) : "—");
+        $("#standingVal").text(info.standing);
+        $("#gradeUnitsVal").text(info.sumU);
+      }
+
+      $(document).on("input", ".g-mid, .g-fin", function () {
+        const $tr = $(this).closest("tr");
+        const ok = validGrade($tr.find(".g-mid").val()) && validGrade($tr.find(".g-fin").val());
+        $tr.find(".g-chk").html(ok ? '<span class="badge b-ok">OK</span>' : '<span class="badge b-err">1.00–5.00</span>');
+        const badAny = $(".g-mid, .g-fin").toArray().some(el => !validGrade($(el).val()));
+        $("#saveGradesBtn").prop("disabled", badAny);
+      });
+
+      $("#saveGradesBtn").on("click", function () {
+        $("#gradeInputRows tr").each(function () {
+          const i = Number($(this).data("i"));
+          const m = Number($(this).find(".g-mid").val());
+          const f = Number($(this).find(".g-fin").val());
+          if (validGrade(m) && validGrade(f)) {
+            db.grades[i].mid = m;
+            db.grades[i].fin = f;
+          }
+        });
+        renderGrades();
+        renderStats();
+        showTopAlert("ok", "Grades saved and GWA updated.");
+      });
+
+      const DOC_STEPS = ["Pending Clearance", "Processing", "Ready for Pick-up", "Released"];
+
+      function renderClearance() {
+        const ok = db.cleared.fin && db.cleared.acad;
+        $("#cFin").text(db.cleared.fin ? "Cleared" : "Pending").attr("class", "badge " + (db.cleared.fin ? "b-ok" : "b-warn"));
+        $("#cAcad").text(db.cleared.acad ? "Cleared" : "Pending").attr("class", "badge " + (db.cleared.acad ? "b-ok" : "b-warn"));
+        $("#cAll").text(ok ? "Cleared" : "Hold").attr("class", "badge " + (ok ? "b-ok" : "b-err"));
+      }
+
+      $("#clearBtn").on("click", function () {
+        runWithSecret(function () {
+          db.cleared.fin = true;
+          db.cleared.acad = true;
+          renderClearance();
+          showTopAlert("ok", "Clearance marked as Cleared.");
+        });
+      });
+
+      $("#docForm").on("submit", function (e) {
+        e.preventDefault();
+        $("#errDocQty, #errDocPurpose").text("");
+        const kind = $("#docKind").val();
+        const qty = Number($("#docQty").val());
+        const purpose = $("#docPurpose").val().trim();
+        let ok = true;
+
+        if (!Number.isInteger(qty) || qty < 1 || qty > 5) {
+          $("#errDocQty").text("Enter 1 to 5 copies only.");
+          ok = false;
+        }
+        if (!purpose) {
+          $("#errDocPurpose").text("Purpose is required.");
+          ok = false;
+        }
+        if (!ok) return;
+
+        const item = {
+          code: "DOC-2026-" + Math.floor(100 + Math.random() * 899),
+          kind, qty, purpose, stage: "Pending Clearance"
+        };
+        db.docs.unshift(item);
+        $("#docPurpose").val("");
+        $("#docQty").val(1);
+        renderDocs();
+        renderStats();
+        showTopAlert("ok", "Submitted " + item.code + ".");
+      });
+
+      function renderDocs() {
+        const $box = $("#docList").empty();
+        const staff = db.user && (db.user.role === "Registrar" || db.user.role === "Admin");
+
+        db.docs.forEach(d => {
+          const idx = DOC_STEPS.indexOf(d.stage);
+          let steps = '<div class="step-bar">';
+          DOC_STEPS.forEach((st, i) => {
+            const cls = i < idx ? "done" : (i === idx ? "now" : "");
+            steps += '<span class="step-item ' + cls + '">' + st + "</span>";
+          });
+          steps += "</div>";
+
+          const nextBtn = (staff && idx < DOC_STEPS.length - 1)
+            ? '<button class="btn btn-maroon btn-sm next-stage" data-code="' + d.code + '">Next: ' + DOC_STEPS[idx + 1] + "</button>"
+            : "";
+
+          $box.append(
+            '<div style="border:1px solid var(--line); border-radius:6px; padding:10px; margin-bottom:8px;">' +
+            "<strong>" + d.code + "</strong> — " + d.kind + " (" + d.qty + " copy/copies) · " + d.purpose +
+            steps + nextBtn + "</div>"
+          );
+        });
+      }
+
+      $(document).on("click", ".next-stage", function () {
+        const code = $(this).data("code");
+        runWithSecret(function () {
+          const d = db.docs.find(x => x.code === code);
+          if (!d) return;
+          const idx = DOC_STEPS.indexOf(d.stage);
+          if (idx >= 0 && idx < DOC_STEPS.length - 1) {
+            d.stage = DOC_STEPS[idx + 1];
+            renderDocs();
+            renderStats();
+            showTopAlert("ok", code + " updated to " + d.stage + ".");
+          }
+        });
+      });
+
+      function renderStats() {
+        const role = db.user ? db.user.role : "Student";
+        const usedUnits = getUnits();
+        const pct = Math.min(100, Math.round((usedUnits / UNIT_CAP) * 100));
+        const bill = calcBill();
+        const openReq = db.docs.filter(d => d.stage !== "Released").length;
+        const info = computeStudentStanding();
+        const $sc = $("#statCards").empty();
+
+        if (role === "Faculty") {
+          $("#heroSubtext").text("A.Y. 2026–2027 · 1st Semester · Faculty teaching, attendance, and grade encoding hub");
+          $("#heroStandingChip").text("Faculty POV · Teaching");
+
+          $sc.append(
+            '<div class="stat-box"><div class="stat-title">Scheduled Classes</div><div class="stat-num">' + db.classes.length +
+            '</div><div class="stat-sub">Active sections</div></div>'
+          );
+          $sc.append(
+            '<div class="stat-box"><div class="stat-title">Roster Students</div><div class="stat-num">' + db.students.length +
+            '</div><div class="stat-sub">Attendance roster</div></div>'
+          );
+          $sc.append(
+            '<div class="stat-box"><div class="stat-title">Encoded Subjects</div><div class="stat-num">' + db.grades.length +
+            '</div><div class="stat-sub">1.00–5.00 scale</div></div>'
+          );
+          $sc.append(
+            '<div class="stat-box"><div class="stat-title">Attendance Logs</div><div class="stat-num">' + db.attRecords.length +
+            '</div><div class="stat-sub">Recorded entries</div></div>'
+          );
+          return;
+        }
+
+        if (role === "Admin" || role === "Registrar" || role === "Cashier") {
+          $("#heroSubtext").text("A.Y. 2026–2027 · 1st Semester · " + role + " operations and records hub");
+          $("#heroStandingChip").text(role + " POV · Operations");
+
+          $sc.append(
+            '<div class="stat-box"><div class="stat-title">Open Doc Requests</div><div class="stat-num">' + openReq +
+            '</div><div class="stat-sub">Registrar queue</div></div>'
+          );
+          $sc.append(
+            '<div class="stat-box"><div class="stat-title">Tagging Requests</div><div class="stat-num">' + db.irregList.length +
+            '</div><div class="stat-sub">Irregular / retake</div></div>'
+          );
+          $sc.append(
+            '<div class="stat-box"><div class="stat-title">Assessed Balance</div><div class="stat-num">' + peso(bill.net) +
+            '</div><div class="stat-sub">' + (db.payment.tag === "NONE" ? "Standard tag" : db.payment.tag) + "</div></div>"
+          );
+          $sc.append(
+            '<div class="stat-box"><div class="stat-title">Clearance Status</div><div class="stat-num">' + (db.cleared.fin && db.cleared.acad ? "Cleared" : "Hold") +
+            '</div><div class="stat-sub">Finance &amp; academic</div></div>'
+          );
+          return;
+        }
+
+        $("#heroSubtext").text("A.Y. 2026–2027 · 1st Semester · Student academic, fee, and registrar hub");
+        $("#heroStandingChip").text("Standing: " + info.standing);
+
+        $sc.append(
+          '<div class="stat-box"><div class="stat-title">Tagged Units</div><div class="stat-num">' + usedUnits + " / " + UNIT_CAP +
+          '</div><div class="mini-progress"><span style="width:' + pct + '%;"></span></div><div class="stat-sub">' + pct + "% of max load</div></div>"
+        );
+        $sc.append(
+          '<div class="stat-box"><div class="stat-title">Current GWA</div><div class="stat-num">' + (info.gwa !== null ? info.gwa.toFixed(2) : "—") +
+          '</div><div class="stat-sub">1.00–5.00 scale</div></div>'
+        );
+        $sc.append(
+          '<div class="stat-box"><div class="stat-title">Net Balance</div><div class="stat-num">' + peso(bill.net) +
+          '</div><div class="stat-sub">' + (db.payment.paid ? "Settled" : "Tuition & fees") + "</div></div>"
+        );
+        $sc.append(
+          '<div class="stat-box"><div class="stat-title">Document Requests</div><div class="stat-num">' + openReq +
+          '</div><div class="stat-sub">Active / in progress</div></div>'
+        );
+      }
+
+      function refreshUI() {
+        renderClasses();
+        renderAttendance();
+        renderEnrollment();
+        renderGrades();
+        renderDocs();
+        renderStats();
+      }
+
+      const savedUser = sessionStorage.getItem("sms_user");
+      if (savedUser) {
+        try { signIn(JSON.parse(savedUser)); } catch (e) { sessionStorage.removeItem("sms_user"); }
+      }
+    });
+  </script>
+</body>
+</html>
