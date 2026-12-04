@@ -1,0 +1,160 @@
+{
+    "info": {
+        "name": "Student Management System - Shared API Collection", 
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [ 
+        {
+            "name": "Account Management", 
+            "item": [
+                {
+                    "name": "Check Role & Session", 
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{auth_token}}"
+                            }, 
+                            {
+                                "key": "X-User-Role",
+                                "value": "{{user_role}}"
+                            } 
+                        ],
+                        "url": "{{base_url}}/api/auth/session" 
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Dashboard", 
+            "item": [
+                {
+                    "name": "Get Dashboard Overview", 
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "Bearer {{auth_token}}"
+                            }
+                        ],
+                        "url": "{{base_url}}/api/dashboard?page={{page}}&limit={{limit}}" 
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Module 01 - Student Profile", 
+            "item": [
+                {
+                    "name": "Get Student Profile", 
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/students/{{student_id}}" 
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Module 02 - Enrollment & Units", 
+            "item": [
+                {
+                    "name": "Validate Enrolled Units", 
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"student_id\": {{student_id}},\n  \"units\": 18\n}" 
+                        },
+                        "url": "{{base_url}}/api/enrollment/validate" 
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Module 03 - Academic Records", 
+            "item": [
+                {
+                    "name": "Check Academic Clearance", 
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/academics/{{student_id}}/clearance" 
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Module 04 - Finance & Balance", 
+            "item": [
+                {
+                    "name": "Check Student Balance", 
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/finance/{{student_id}}/balance" 
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Module 05 - Registrar Document Request & Clearance", 
+            "item": [
+                {
+                    "name": "Submit Document Request", 
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-User-Role",
+                                "value": "{{user_role}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"student_id\": {{student_id}},\n  \"document_type\": \"COR\",\n  \"copies\": 1,\n  \"purpose\": \"Enrollment copy\"\n}" 
+                        },
+                        "url": "{{base_url}}/api/registrar/requests" 
+                    }
+                },
+                {
+                    "name": "List Document Requests (Paginated)", 
+                    "request": {
+                        "method": "GET",
+                        "url": "{{base_url}}/api/registrar/requests?page={{page}}&limit={{limit}}" 
+                    }
+                },
+                {
+                    "name": "Advance Document Request Status",  
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "X-User-Role",
+                                "value": "Registrar"
+                            } 
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"request_id\": {{request_id}}\n}" 
+                        },
+                        "url": "{{base_url}}/api/registrar/requests/{{request_id}}/advance" 
+                    }
+                }
+            ]
+        }
+    ]
+}

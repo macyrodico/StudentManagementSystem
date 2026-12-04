@@ -1,0 +1,67 @@
+{
+  "id": "sms-module3-4-env",
+  "name": "Student Management System - Module 03 & 04 Env",
+  "values": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080/api/v1",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "api_key",
+      "value": "PASTE_SMS_API_KEY_FROM_YOUR_LOCAL_.env",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "sample_password",
+      "value": "Passw0rd123",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "student_id",
+      "value": "4",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "other_student_id",
+      "value": "5",
+      "type": "default",
+      "enabled": true
+    },
+    {
+      "key": "admin_token",
+      "value": "",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "faculty_token",
+      "value": "",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "faculty2_token",
+      "value": "",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "student_token",
+      "value": "",
+      "type": "secret",
+      "enabled": true
+    },
+    {
+      "key": "current_balance",
+      "value": "",
+      "type": "default",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

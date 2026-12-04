@@ -1,0 +1,18 @@
+# SECRETS
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+*.local.json
+
+# ---- PHP / tools ----
+vendor/
+*.log
+
+# ---- Editor / OS junk ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
