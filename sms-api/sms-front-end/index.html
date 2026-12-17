@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Management System</title>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="authPage" class="auth-page">
+    <div class="auth-box">
+      <h1 class="auth-title">Student Management System</h1>
+      <div id="authMsg" class="msg-box hidden"></div>
+
+      <div class="tab-row">
+        <button type="button" class="tab-btn active" data-tab="login">Sign In</button>
+        <button type="button" class="tab-btn" data-tab="signup">Sign Up</button>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="loginId">Institutional Email or ID</label>
+          <input type="text" id="loginId" placeholder="yourname@school.edu.ph or 2024-00001" />
+          <div class="err-text" id="errLoginId"></div>
+        </div>
+        <div class="field">
+          <label for="loginPw">Password</label>
+          <input type="password" id="loginPw" placeholder="Enter password" />
+          <div class="err-text" id="errLoginPw"></div>
+          <div class="forgot-link-wrap">
+            <button type="button" class="forgot-link" data-tab="forgot">Forgot Password?</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-maroon" style="width:100%;">Sign In</button>
+      </form>
+
+      <form id="signupForm" class="hidden" novalidate>
+        <div class="field">
+          <label for="regName">Full Name</label>
+          <input type="text" id="regName" placeholder="Your Full Name" />
+          <div class="err-text" id="errRegName"></div>
+        </div>
+        <div class="field">
+          <label for="regCode">Student / Employee ID</label>
+          <input type="text" id="regCode" placeholder="2024-00001" />
+          <div class="err-text" id="errRegCode"></div>
+        </div>
+        <div class="field">
+          <label for="regEmail">Institutional Email</label>
+          <input type="email" id="regEmail" placeholder="name@school.edu.ph" />
+          <div class="err-text" id="errRegEmail"></div>
+        </div>
+        <div class="field">
+          <label for="regRole">Role</label>
+          <select id="regRole">
+            <option value="Student">Student</option>
+            <option value="Faculty">Faculty</option>
+            <option value="Registrar">Registrar Staff</option>
+            <option value="Cashier">Cashier / Finance Staff</option>
+            <option value="Admin">Administrator</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="regPw">Password (at least 6 characters)</label>
+          <input type="password" id="regPw" placeholder="Create password" />
+          <div class="err-text" id="errRegPw"></div>
+        </div>
+        <button type="submit" class="btn btn-maroon" style="width:100%;">Register</button>
+      </form>
+
+      <div id="forgotBox" class="hidden">
+        <form id="forgotForm" novalidate>
+          <div class="field">
+            <label for="forgotEmail">Institutional Email</label>
+            <input type="email" id="forgotEmail" placeholder="name@school.edu.ph" />
+            <div class="err-text" id="errForgotEmail"></div>
+          </div>
+          <button type="submit" class="btn btn-maroon" style="width:100%;">Send Reset Link</button>
+        </form>
+        <div id="forgotDone" class="msg-box msg-ok hidden" style="margin-top:12px;">
+          Password reset instructions sent to <strong id="forgotTarget"></strong>.
+          <div style="margin-top:8px;">
+            <button type="button" class="btn btn-light btn-sm" id="goLoginBtn">Back to Sign In</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <strong class="brand-name">Student Management System</strong>
+        <span id="userLabel"></span>
+        <span id="roleLabel" class="role-tag"></span>
+      </div>
+      <div class="topbar-right">
+        <span id="sessionTimer">Active session</span>
+        <button type="button" class="btn btn-outline-light btn-sm" id="openCodeModal">Secret Code</button>
+        <button type="button" class="btn btn-light btn-sm" id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <button type="button" class="dash-nav-btn active" data-page="dashboard">
+          <span>Dashboard Hub</span>
+          <span class="dash-pill">Home</span>
+        </button>
+        <div class="nav-label">Navigation</div>
+        <button type="button" class="side-btn" data-page="mod1">Attendance &amp; Schedule</button>
+        <button type="button" class="side-btn" data-page="mod2">Enrollment &amp; Tagging</button>
+        <button type="button" class="side-btn" data-page="mod3">Billing &amp; Payment</button>
+        <button type="button" class="side-btn" data-page="mod4">Grading &amp; GWA</button>
+        <button type="button" class="side-btn" data-page="mod5">Registrar &amp; Clearance</button>
+      </aside>
+
+      <main class="content">
+        <div id="topAlert" class="msg-box hidden"></div>
+
+        <section id="page-dashboard" class="page-view active">
+          <div class="hero-banner">
+            <div>
+              <h2 id="heroGreeting">Welcome back</h2>
+              <p id="heroSubtext">A.Y. 2026–2027 · 1st Semester · Academic, fee, and registrar hub</p>
+            </div>
+            <span class="hero-chip" id="heroStandingChip">Role Workspace</span>
+          </div>
+          <div id="statCards" class="grid-4"></div>
+          <div class="card">
+            <h3>Where would you like to go?</h3>
+            <div class="shortcut-grid">
+              <div class="shortcut-card jump-btn" data-go="mod1">
+                <div class="shortcut-title">Attendance &amp; Schedule</div>
+                <div class="shortcut-desc">Check class rooms, time slots, daily attendance logs, and absence counts.</div>
+              </div>
+              <div class="shortcut-card jump-btn" data-go="mod2">
+                <div class="shortcut-title">Enrollment &amp; Tagging</div>
+                <div class="shortcut-desc">Tag subjects within the 24-unit limit, drop classes, or file retake requests.</div>
+              </div>
+              <div class="shortcut-card jump-btn" data-go="mod3">
+                <div class="shortcut-title">Billing &amp; Payment</div>
+                <div class="shortcut-desc">Review unit tuition, FHE/scholarship tags, test payments, and digital ORs.</div>
+              </div>
+              <div class="shortcut-card jump-btn" data-go="mod4">
+                <div class="shortcut-title">Grading &amp; GWA</div>
+                <div class="shortcut-desc">Encode or view midterm/final grades on the 1.00–5.00 scale and GWA.</div>
+              </div>
+              <div class="shortcut-card jump-btn" data-go="mod5">
+                <div class="shortcut-title">Registrar &amp; Clearance</div>
+                <div class="shortcut-desc">Request TOR, COR, or Good Moral, check clearance, and track status.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-mod1" class="page-view">
+          <h2 class="page-title">Attendance &amp; Class Scheduling</h2>
+          <p class="page-desc">Create class schedules without conflicts, log daily attendance, and check absence counts.</p>
+
+          <div class="card" data-roles="Admin,Registrar">
+            <h3>Create Class Schedule</h3>
+            <form id="schedForm" novalidate>
+              <div class="grid-3">
+                <div class="field">
+                  <label for="sSubj">Subject</label>
+                  <select id="sSubj"></select>
+                </div>
+                <div class="field">
+                  <label for="sSec">Section</label>
+                  <input type="text" id="sSec" placeholder="BSIT 3-1" />
+                </div>
+                <div class="field">
+                  <label for="sFac">Faculty</label>
+                  <input type="text" id="sFac" value="Prof. Santos" />
+                </div>
+                <div class="field">
+                  <label for="sDay">Day</label>
+                  <select id="sDay">
+                    <option>Mon</option><option>Tue</option><option>Wed</option><option>Thu</option><option>Fri</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="sTime">Time Slot</label>
+                  <select id="sTime">
+                    <option>08:00-10:00</option>
+                    <option>10:00-12:00</option>
+                    <option>13:00-15:00</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="sRoom">Room</label>
+                  <input type="text" id="sRoom" placeholder="Room 301" />
+                </div>
+              </div>
+              <div class="err-text" id="errSched"></div>
+              <button type="submit" class="btn btn-maroon">Save Schedule</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h3>Class Schedules</h3>
+            <div class="table-box">
+              <table>
+                <thead>
+                  <tr><th>Code</th><th>Subject</th><th>Section</th><th>Faculty</th><th>Day &amp; Time</th><th>Room</th></tr>
+                </thead>
+                <tbody id="schedRows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" data-roles="Faculty,Admin">
+            <h3>Daily Attendance Logging</h3>
+            <div class="grid-3" style="margin-bottom:10px;">
+              <div class="field">
+                <label for="attClassSel">Class Section</label>
+                <select id="attClassSel"></select>
+              </div>
+              <div class="field">
+                <label for="attDateInput">Date</label>
+                <input type="date" id="attDateInput" />
+              </div>
+            </div>
+            <div class="table-box">
+              <table>
+                <thead><tr><th>ID</th><th>Student Name</th><th>Status</th></tr></thead>
+                <tbody id="rosterRows"></tbody>
+              </table>
+            </div>
+            <button type="button" class="btn btn-maroon" id="submitAttBtn" style="margin-top:10px;">Submit Attendance</button>
+          </div>
+
+          <div class="card">
+            <h3>Student Attendance Record</h3>
+            <div class="table-box">
+              <table>
+                <thead><tr><th>Subject</th><th>Date</th><th>Status</th><th>Absences</th></tr></thead>
+                <tbody id="attLogRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-mod2" class="page-view">
+          <h2 class="page-title">Online Enrollment &amp; Subject Tagging</h2>
+          <p class="page-desc">Rule-based subject tagging, add/drop, and irregular/retake tagging requests.</p>
+          <div class="msg-box msg-info">
+            Load limit: <strong>24 units max</strong>. Full sections (0 slots) and overlapping time slots cannot be tagged.
+          </div>
+
+          <div class="card">
+            <h3>Available Sections</h3>
+            <div class="table-box">
+              <table>
+                <thead><tr><th>Code</th><th>Subject</th><th>Units</th><th>Schedule / Room</th><th>Slots</th><th>Action</th></tr></thead>
+                <tbody id="availRows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Tagged Subjects (<span id="unitTotal">0</span> / 24 units)</h3>
+            <div class="table-box">
+              <table>
+                <thead><tr><th>Code</th><th>Subject</th><th>Units</th><th>Action</th></tr></thead>
+                <tbody id="taggedRows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Irregular / Transferee / Retake Tagging Request</h3>
+            <form id="irregForm" novalidate>
+              <div class="grid-3">
+                <div class="field">
+                  <label for="irregType">Standing</label>
+                  <select id="irregType">
+                    <option value="Irregular">Irregular</option>
+                    <option value="Transferee">Transferee</option>
+                    <option value="Retake (4.00/5.00)">Retake (4.00 / 5.00)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="irregSubj">Subject</label>
+                  <select id="irregSubj"></select>
+                </div>
+                <div class="field">
+                  <label for="irregNote">Remark / Previous Grade</label>
+                  <input type="text" id="irregNote" placeholder="e.g. Retake 5.00" />
+                </div>
+              </div>
+              <div class="err-text" id="errIrreg"></div>
+              <button type="submit" class="btn btn-maroon">Send Tagging Request</button>
+            </form>
+            <div class="table-box" style="margin-top:12px;">
+              <table>
+                <thead><tr><th>Standing</th><th>Subject</th><th>Remark</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="irregRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-mod3" class="page-view">
+          <h2 class="page-title">Tuition Assessment, Billing &amp; Payment Integration</h2>
+          <p class="page-desc">Fee breakdown from enrolled units, scholarship/FHE tagging, sandbox payment, and digital OR.</p>
+          <div class="grid-2">
+            <div class="card">
+              <h3>Assessment Summary</h3>
+              <table>
+                <tbody>
+                  <tr><td>Enrolled Units</td><td id="fUnits">0</td></tr>
+                  <tr><td>Tuition (₱450/unit)</td><td id="fTuition">₱0.00</td></tr>
+                  <tr><td>Misc &amp; Lab Fees</td><td id="fMisc">₱1,500.00</td></tr>
+                  <tr><td>Scholarship / FHE (RA 10931)</td><td id="fDisc">-₱0.00</td></tr>
+                  <tr><td>Amount Paid</td><td id="fPaid">-₱0.00</td></tr>
+                  <tr><td><strong>Net Payable</strong></td><td><strong id="fNet">₱0.00</strong></td></tr>
+                </tbody>
+              </table>
+              <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-maroon" id="payTestBtn">Pay Online (Test Mode)</button>
+                <button type="button" class="btn btn-light" id="showOrBtn" disabled>View Digital OR</button>
+              </div>
+              <div class="err-text" id="errPay"></div>
+            </div>
+
+            <div class="card" data-roles="Cashier,Admin">
+              <h3>Scholarship / FHE Tagging</h3>
+              <p class="page-desc">Protected by Secret Code Gate.</p>
+              <div class="field">
+                <label for="fheSelect">Discount Tag</label>
+                <select id="fheSelect">
+                  <option value="NONE">None</option>
+                  <option value="FHE_RA10931">Free Higher Education — RA 10931 (100% Tuition)</option>
+                  <option value="SCHOLAR_50">Scholarship Grant (50% Tuition)</option>
+                </select>
+              </div>
+              <button type="button" class="btn btn-maroon" id="saveTagBtn">Update Tag</button>
+            </div>
+          </div>
+
+          <div id="orBox" class="card hidden" style="border-left:4px solid var(--maroon);">
+            <h3>Digital Official Receipt (Test Mode)</h3>
+            <p style="margin:3px 0;"><strong>OR No.:</strong> <span id="orNo"></span></p>
+            <p style="margin:3px 0;"><strong>Timestamp:</strong> <span id="orTime"></span></p>
+            <p style="margin:3px 0;"><strong>Paid Amount:</strong> <span id="orAmt"></span></p>
+            <p style="margin:3px 0;"><strong>Mode:</strong> Sandbox / Test Mode</p>
+            <button type="button" class="btn btn-light btn-sm" style="margin-top:6px;" onclick="window.print()">Print OR</button>
+          </div>
+        </section>
+
+        <section id="page-mod4" class="page-view">
+          <h2 class="page-title">Grading &amp; Academic Performance Evaluation</h2>
+          <p class="page-desc">1.00–5.00 grading scale: 1.00–1.50 President's Lister · 1.51–1.75 Dean's Lister · 1.76–3.00 Passed · 4.00 Cond. · 5.00 Failed.</p>
+          <div class="card" data-roles="Faculty,Admin">
+            <h3>Grade Encoding (1.00 to 5.00 Only)</h3>
+            <div class="table-box">
+              <table>
+                <thead><tr><th>Student</th><th>Subject (Units)</th><th>Midterm</th><th>Final</th><th>Check</th></tr></thead>
+                <tbody id="gradeInputRows"></tbody>
+              </table>
+            </div>
+            <button type="button" class="btn btn-maroon" id="saveGradesBtn" style="margin-top:10px;">Save &amp; Compute GWA</button>
+          </div>
+
+          <div class="card">
+            <h3>Grade Report &amp; GWA</h3>
+            <div class="grid-3" style="margin-bottom:12px;">
+              <div class="stat-box"><div class="stat-title">GWA</div><div class="stat-num" id="gwaVal">—</div></div>
+              <div class="stat-box"><div class="stat-title">Standing</div><div class="stat-num" id="standingVal">—</div></div>
+              <div class="stat-box"><div class="stat-title">Total Units</div><div class="stat-num" id="gradeUnitsVal">0</div></div>
+            </div>
+            <div class="table-box">
+              <table>
+                <thead><tr><th>Code</th><th>Subject</th><th>Units</th><th>Midterm</th><th>Final</th><th>Grade</th><th>Status</th></tr></thead>
+                <tbody id="gradeReportRows"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-mod5" class="page-view">
+          <h2 class="page-title">Registrar Document Request &amp; Clearance</h2>
+          <p class="page-desc">Request TOR, COR, or Good Moral online, check clearance, and track status.</p>
+          <div class="grid-2">
+            <div class="card">
+              <h3>New Document Request (1–5 Copies)</h3>
+              <form id="docForm" novalidate>
+                <div class="field">
+                  <label for="docKind">Document</label>
+                  <select id="docKind">
+                    <option value="TOR">Transcript of Records (TOR)</option>
+                    <option value="COR">Certificate of Registration (COR)</option>
+                    <option value="Good Moral">Certificate of Good Moral</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="docQty">Copies (1 to 5)</label>
+                  <input type="number" id="docQty" min="1" max="5" value="1" />
+                  <div class="err-text" id="errDocQty"></div>
+                </div>
+                <div class="field">
+                  <label for="docPurpose">Purpose</label>
+                  <input type="text" id="docPurpose" placeholder="Scholarship / employment / transfer" />
+                  <div class="err-text" id="errDocPurpose"></div>
+                </div>
+                <button type="submit" class="btn btn-maroon">Submit Request</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h3>Clearance Checklist</h3>
+              <p>Finance / Balance: <span id="cFin" class="badge b-warn">Pending</span></p>
+              <p>Academic / Grades: <span id="cAcad" class="badge b-ok">Cleared</span></p>
+              <p>Overall Status: <span id="cAll" class="badge b-err">Hold</span></p>
+              <button type="button" class="btn btn-light btn-sm" id="clearBtn" data-roles="Registrar,Admin">Verify Clearance</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Request Status Tracker</h3>
+            <div id="docList"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="codeModal" class="modal-bg hidden">
+    <div class="modal-card">
+      <h3 style="margin-top:0; color:var(--maroon);">Secret Code Gate</h3>
+      <p style="font-size:12.5px; color:var(--muted);">
+        Enter secret code to unlock restricted actions (sample code: <code>BSIT31-OK</code>).
+      </p>
+      <div class="field">
+        <label for="codeInput">Secret Code</label>
+        <input type="password" id="codeInput" placeholder="Enter BSIT31-OK" />
+        <div class="err-text" id="errCode"></div>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-light" id="cancelCodeBtn">Cancel</button>
+        <button type="button" class="btn btn-maroon" id="confirmCodeBtn">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
